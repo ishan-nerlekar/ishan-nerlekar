@@ -29,7 +29,7 @@
 
 ### Writing
 
+- [What happened after I reported 39 grader bugs](https://thegradersaidyes.hashnode.dev/after-reporting-39-ai-grader-bugs) <sub>Dec 2026</sub>
 - [11 of 26 answer graders credit an answer the model withdrew](https://thegradersaidyes.hashnode.dev/grader-benchmark) <sub>Dec 2026</sub>
-- [I pointed one tool at the graders behind 15 eval and RL libraries](https://thegradersaidyes.hashnode.dev/i-pointed-one-tool-at-the-graders-behind-15-eval-and-rl-libraries) <sub>Nov 2026</sub>
+- [I pointed one tool at the graders behind 15 eval and RL libraries. Here's what breaks.](https://thegradersaidyes.hashnode.dev/i-pointed-one-tool-at-the-graders-behind-15-eval-and-rl-libraries) <sub>Nov 2026</sub>
 - [I stress-tested Inspect's scorers](https://thegradersaidyes.hashnode.dev/i-stress-tested-inspect-scorers) <sub>Nov 2026</sub>
-- [A second look: auditing Terminal-Bench 4.0 after the big audit](https://thegradersaidyes.hashnode.dev/a-second-look-auditing-terminal-bench-4-0-after-the-big-audit) <sub>Nov 2026</sub>

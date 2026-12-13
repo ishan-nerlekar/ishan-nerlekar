@@ -7,12 +7,17 @@
   "tb2_total": 26,
   "writing": [
     {
+      "title": "What happened after I reported 39 grader bugs",
+      "url": "https://thegradersaidyes.hashnode.dev/after-reporting-39-ai-grader-bugs",
+      "date": "Dec 2026"
+    },
+    {
       "title": "11 of 26 answer graders credit an answer the model withdrew",
       "url": "https://thegradersaidyes.hashnode.dev/grader-benchmark",
       "date": "Dec 2026"
     },
     {
-      "title": "I pointed one tool at the graders behind 15 eval and RL libraries",
+      "title": "I pointed one tool at the graders behind 15 eval and RL libraries. Here's what breaks.",
       "url": "https://thegradersaidyes.hashnode.dev/i-pointed-one-tool-at-the-graders-behind-15-eval-and-rl-libraries",
       "date": "Nov 2026"
     },
