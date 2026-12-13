@@ -2,23 +2,29 @@
 
 hero-*.svg   one ridge per day for the last 61 days; x = hour of day (IST); peaks = commits, issues and PRs
 impact-*.svg open-source issues and PRs filed in other people's repos, per repo
+README.md    rendered from README.template.md: audit numbers from the KernelMind repo, writing from the Hashnode feed
+Every source is optional except GitHub search: if one fails, the last good values in assets/stats.json are kept.
 Standard library only. Set GITHUB_TOKEN for higher rate limits.
 """
-import json, math, os, urllib.request, urllib.parse
+import json, math, os, re, urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 
 USER = "ishan-nerlekar"
 IST = timezone(timedelta(hours=5, minutes=30))
 DAYS = 61
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+OUT = os.path.join(ROOT, "assets")
+STATS = os.path.join(OUT, "stats.json")
+KM = "https://raw.githubusercontent.com/ishan-nerlekar/KernelMind/main/"
+FEED = "https://thegradersaidyes.hashnode.dev/rss.xml"
+WRITING_SHOWN = 4
 THEMES = {  # page background, text, muted, rule: GitHub's own dark and light palettes
     "dark": ("#0d1117", "#e6edf3", "#7d8590", "#30363d"),
     "light": ("#ffffff", "#1f2328", "#59636e", "#d1d9e0"),
 }
-# Numbers from the grader audit that the API can't derive
-AUDITED = "15"
-TB2 = "12 / 26"
 MONO = "'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace"
 SANS = "'Inter',-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif"
 
@@ -36,6 +42,34 @@ def search(kind, q):
         if len(items) >= data["total_count"] or not data["items"] or page == 10:
             return items
         page += 1
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": USER})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode()
+
+
+def audit_numbers(report, readme):
+    """Pull the headline numbers out of the KernelMind docs; raises if the wording changed."""
+    libs = re.search(r"graders of (\d+) (?:evaluation|eval) and RL libraries", report)
+    filed = re.search(r"(\d+) issues and (\d+) pull requests\**\s+filed in (\d+) projects", report)
+    tb2 = re.search(r"(\d+) tasks \(\d+%\) accept", readme)
+    tb2_of = re.search(r"Run on (\d+) Terminal-Bench 2\.0 tasks", readme)
+    if not (libs and filed and tb2 and tb2_of):
+        raise ValueError("KernelMind docs no longer match the expected wording")
+    return {"libraries": int(libs[1]), "issues": int(filed[1]), "prs": int(filed[2]), "projects": int(filed[3]),
+            "tb2_found": int(tb2[1]), "tb2_total": int(tb2_of[1])}
+
+
+def writing_feed(xml):
+    items = []
+    for it in ET.fromstring(xml).iter("item"):
+        items.append({"title": it.findtext("title").strip(), "url": it.findtext("link").strip(),
+                      "date": parsedate_to_datetime(it.findtext("pubDate")).strftime("%b %Y")})
+    if not items:
+        raise ValueError("empty feed")
+    return items
 
 
 def ist(ts):
@@ -114,11 +148,13 @@ text{{font-family:{SANS};fill:{FG}}}
 </svg>'''
 
 
-def impact(rows, theme):
+def impact(rows, merged, st, theme):
     _, FG, MU, LN = THEMES[theme]
     total = sum(len(v) for _, v in rows)
+    AUDITED, TB2 = str(st["libraries"]), f'{st["tb2_found"]} / {st["tb2_total"]}'
+    filed = [f"issues and PRs filed in {len(rows)} repos"] + ([f"{merged} PR{'s' if merged != 1 else ''} merged"] if merged else [])
     stats = [(AUDITED, "eval and RL grader libraries audited"),
-             (str(total), f"issues and PRs filed in {len(rows)} repos"),
+             (str(total), *filed),
              (TB2, "Terminal-Bench 2.0 tasks found", "with lenient verifiers")]
     out = []
     for i, st in enumerate(stats):
@@ -146,14 +182,49 @@ text{{font-family:{SANS};fill:{FG}}} .n{{font-size:34px;font-weight:800;letter-s
 </svg>'''
 
 
+def readme(st, merged):
+    pr_text = f'{st["prs"]} PRs' + (f" ({merged} merged)" if merged else "")
+    writing = "\n".join(f'- [{w["title"]}]({w["url"]}) <sub>{w["date"]}</sub>' for w in st["writing"][:WRITING_SHOWN])
+    with open(os.path.join(ROOT, "README.template.md")) as f:
+        t = f.read()
+    return (t.replace("{{LIBRARIES}}", str(st["libraries"]))
+             .replace("{{FILED}}", f'{st["issues"]} issues and {pr_text} in {st["projects"]} projects')
+             .replace("{{WRITING}}", writing))
+
+
+def self_check():
+    sample_report = "pointed it at the graders of 21 evaluation and RL libraries.\n- **39 issues and 17 pull requests** filed in 15 projects"
+    sample_readme = "Run on 26 Terminal-Bench 2.0 tasks:\n- **12 tasks (46%) accept a solution"
+    assert audit_numbers(sample_report, sample_readme) == {"libraries": 21, "issues": 39, "prs": 17, "projects": 15, "tb2_found": 12, "tb2_total": 26}
+    feed = "<rss><channel><item><title>A post</title><link>https://x/a</link><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"
+    assert writing_feed(feed) == [{"title": "A post", "url": "https://x/a", "date": "Dec 2026"}]
+
+
 if __name__ == "__main__":
+    self_check()
+    with open(STATS) as f:
+        st = json.load(f)
+    try:
+        st.update(audit_numbers(get(KM + "docs/GRADER-AUDIT-REPORT.md"), get(KM + "README.md")))
+    except Exception as e:  # keep last good numbers
+        print("KernelMind numbers unchanged:", e)
+    try:
+        st["writing"] = writing_feed(get(FEED))
+    except Exception as e:
+        print("Writing list unchanged:", e)
     today = datetime.now(IST).date()
     start = today - timedelta(days=DAYS - 1)
     byday, rows = activity(start), upstream()
+    merged = len(search("issues", f"author:{USER} is:pr is:merged -user:{USER}"))
     assert rows, "no upstream issues or PRs found; refusing to overwrite the images"
     for theme in THEMES:
         with open(os.path.join(OUT, f"hero-{theme}.svg"), "w") as f:
             f.write(hero(byday, start, theme))
         with open(os.path.join(OUT, f"impact-{theme}.svg"), "w") as f:
-            f.write(impact(rows, theme))
-    print(f"{sum(map(len, byday.values()))} events in {DAYS} days; {sum(len(v) for _, v in rows)} upstream in {len(rows)} repos")
+            f.write(impact(rows, merged, st, theme))
+    with open(os.path.join(ROOT, "README.md"), "w") as f:
+        f.write(readme(st, merged))
+    with open(STATS, "w") as f:
+        json.dump(st, f, indent=2)
+        f.write("\n")
+    print(f"{sum(map(len, byday.values()))} events in {DAYS} days; {sum(len(v) for _, v in rows)} upstream in {len(rows)} repos, {merged} merged; {st['libraries']} libraries")

@@ -1,0 +1,40 @@
+{
+  "libraries": 21,
+  "issues": 39,
+  "prs": 17,
+  "projects": 15,
+  "tb2_found": 12,
+  "tb2_total": 26,
+  "writing": [
+    {
+      "title": "11 of 26 answer graders credit an answer the model withdrew",
+      "url": "https://thegradersaidyes.hashnode.dev/grader-benchmark",
+      "date": "Dec 2026"
+    },
+    {
+      "title": "I pointed one tool at the graders behind 15 eval and RL libraries",
+      "url": "https://thegradersaidyes.hashnode.dev/i-pointed-one-tool-at-the-graders-behind-15-eval-and-rl-libraries",
+      "date": "Nov 2026"
+    },
+    {
+      "title": "I stress-tested Inspect's scorers",
+      "url": "https://thegradersaidyes.hashnode.dev/i-stress-tested-inspect-scorers",
+      "date": "Nov 2026"
+    },
+    {
+      "title": "A second look: auditing Terminal-Bench 4.0 after the big audit",
+      "url": "https://thegradersaidyes.hashnode.dev/a-second-look-auditing-terminal-bench-4-0-after-the-big-audit",
+      "date": "Nov 2026"
+    },
+    {
+      "title": "The verifier is the weakest link: auditing Prime Intellect's RL environments",
+      "url": "https://thegradersaidyes.hashnode.dev/the-verifier-is-the-weakest-link-prime-intellect-s-rl-environments",
+      "date": "Nov 2026"
+    },
+    {
+      "title": "The grader said yes: auditing Terminal-Bench 2.0 with near-miss solutions",
+      "url": "https://thegradersaidyes.hashnode.dev/the-grader-said-yes-auditing-terminal-bench-2-0-with-near-miss-solutions",
+      "date": "Nov 2026"
+    }
+  ]
+}

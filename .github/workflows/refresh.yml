@@ -2,7 +2,7 @@ name: Refresh README images
 
 on:
   schedule:
-    - cron: "47 0 * * *"  # 06:17 IST daily
+    - cron: "47 0,12 * * *"  # 06:17 and 18:17 IST
   workflow_dispatch:
 
 permissions:
@@ -23,5 +23,5 @@ jobs:
         run: |
           git config user.name "Ishan Nerlekar"
           git config user.email "78009247+ishan-nerlekar@users.noreply.github.com"
-          git add assets
+          git add assets README.md
           git diff --cached --quiet || (git commit -m "Refresh README images" && git push)
