@@ -18,7 +18,7 @@
 
 | Project | What it does | Highlights |
 | --- | --- | --- |
-| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent benchmarks, and a tool that audits whether their graders can be trusted | 21 grader libraries audited; 39 issues and 17 PRs (1 merged) in 15 projects |
+| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent benchmarks, and a tool that audits whether their graders can be trusted | 21 grader libraries audited; 39 issues and 17 PRs (2 merged) in 15 projects |
 | [ICD-11 Note Coder](https://github.com/ishan-nerlekar/icd11-note-coder) | Turns clinical notes in any language into ICD-11 codes | Fused BM25 retrieval over 18,375 codes, then LLM reranking |
 | [FinStack](https://ishannerlekar.vercel.app/projects/finstack/) | Reads bank statements and picks the card that earns the most rewards | Statement parsing and a reward engine |
 | [ScanHub](https://ishannerlekar.vercel.app/projects/scanhub/) | Booking and operations platform for diagnostic-imaging centres | Multi-tenant, 5 operational roles |
