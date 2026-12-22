@@ -32,7 +32,7 @@
 
 ### Writing
 
+- [19 fixes passed the tests. 11 were right.](https://thegradersaidyes.hashnode.dev/19-fixes-passed-the-tests-11-were-right) <sub>Dec 2026</sub>
 - [What happened after I reported 39 grader bugs](https://thegradersaidyes.hashnode.dev/after-reporting-39-ai-grader-bugs) <sub>Dec 2026</sub>
 - [11 of 26 answer graders credit an answer the model withdrew](https://thegradersaidyes.hashnode.dev/grader-benchmark) <sub>Dec 2026</sub>
 - [I pointed one tool at the graders behind 15 eval and RL libraries. Here's what breaks.](https://thegradersaidyes.hashnode.dev/i-pointed-one-tool-at-the-graders-behind-15-eval-and-rl-libraries) <sub>Nov 2026</sub>
-- [I stress-tested Inspect's scorers](https://thegradersaidyes.hashnode.dev/i-stress-tested-inspect-scorers) <sub>Nov 2026</sub>
