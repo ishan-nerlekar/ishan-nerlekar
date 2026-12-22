@@ -18,14 +18,17 @@
 
 | Project | What it does | Highlights |
 | --- | --- | --- |
-| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent benchmarks, and a tool that audits whether their graders can be trusted | {{LIBRARIES}} grader libraries audited; {{FILED}} |
+| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent tasks whose graders are checked in both directions, and the same check run on other benchmarks | {{TB2_FOUND}} of {{TB2_TOTAL}} Terminal-Bench 2.0 tasks accept a wrong solution; {{LABS}} BGP labs and {{UPSTREAM}} tasks from real bug fixes |
+| [Regrade](https://github.com/ishan-nerlekar/Regrade) | Audits the graders behind AI evals and RL rewards, with no per-grader code | {{LIBRARIES}} libraries audited; {{GRADERS}} graders on a robustness leaderboard |
+| [Cuenote](https://cuenote.vercel.app) | Comments pinned to the second of any Spotify song, shown as it plays | Live; Next.js and Postgres |
 | [ICD-11 Note Coder](https://github.com/ishan-nerlekar/icd11-note-coder) | Turns clinical notes in any language into ICD-11 codes | Fused BM25 retrieval over 18,375 codes, then LLM reranking |
 | [FinStack](https://ishannerlekar.vercel.app/projects/finstack/) | Reads bank statements and picks the card that earns the most rewards | Statement parsing and a reward engine |
-| [ScanHub](https://ishannerlekar.vercel.app/projects/scanhub/) | Booking and operations platform for diagnostic-imaging centres | Multi-tenant, 5 operational roles |
+| [ScanHub](https://ishannerlekar.vercel.app/projects/scanhub/) | Booking and operations platform for diagnostic-imaging centres | Patient booking, reception desk and report delivery; multi-tenant |
+| [MUMBAI.EXE](https://mumbai-in-ascii.vercel.app) | Mumbai's bay as a live ASCII scene that drifts through four seasons | Live; WebGL2, whole grid in one draw call |
 
 ### Stack
 
-`Go` `Python` `C / C++` `SQL` `Linux` `Docker` `FastAPI` `PostgreSQL` `LLM APIs` `Inspect` `lm-evaluation-harness` `Harbor`
+`Go` `Python` `C / C++` `TypeScript` `SQL` `Linux` `Docker` `FastAPI` `PostgreSQL` `Next.js` `LLM APIs` `Inspect` `lm-evaluation-harness` `Harbor`
 
 ### Writing
 

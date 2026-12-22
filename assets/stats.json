@@ -1,8 +1,5 @@
 {
   "libraries": 21,
-  "issues": 39,
-  "prs": 17,
-  "projects": 15,
   "tb2_found": 12,
   "tb2_total": 26,
   "writing": [
@@ -41,5 +38,8 @@
       "url": "https://thegradersaidyes.hashnode.dev/the-grader-said-yes-auditing-terminal-bench-2-0-with-near-miss-solutions",
       "date": "Nov 2026"
     }
-  ]
+  ],
+  "graders": 30,
+  "labs": 6,
+  "upstream": 60
 }

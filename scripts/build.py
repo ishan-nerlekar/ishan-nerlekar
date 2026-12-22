@@ -2,7 +2,7 @@
 
 hero-*.svg   one ridge per day for the last 61 days; x = hour of day (IST); peaks = commits, issues and PRs
 impact-*.svg open-source issues and PRs filed in other people's repos, per repo
-README.md    rendered from README.template.md: audit numbers from the KernelMind repo, writing from the Hashnode feed
+README.md    rendered from README.template.md: numbers from the Regrade and KernelMind repos, writing from the Hashnode feed
 Every source is optional except GitHub search: if one fails, the last good values in assets/stats.json are kept.
 Standard library only. Set GITHUB_TOKEN for higher rate limits.
 """
@@ -18,7 +18,8 @@ DAYS = 61
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "assets")
 STATS = os.path.join(OUT, "stats.json")
-KM = "https://raw.githubusercontent.com/ishan-nerlekar/KernelMind/main/"
+KM = "https://raw.githubusercontent.com/ishan-nerlekar/KernelMind/main/README.md"
+RG = "https://raw.githubusercontent.com/ishan-nerlekar/Regrade/main/README.md"
 FEED = "https://thegradersaidyes.hashnode.dev/rss.xml"
 WRITING_SHOWN = 4
 THEMES = {  # page background, text, muted, rule: GitHub's own dark and light palettes
@@ -50,16 +51,24 @@ def get(url):
         return r.read().decode()
 
 
-def audit_numbers(report, readme):
-    """Pull the headline numbers out of the KernelMind docs; raises if the wording changed."""
-    libs = re.search(r"graders of (\d+) (?:evaluation|eval) and RL libraries", report)
-    filed = re.search(r"(\d+) issues and (\d+) pull requests\**\s+filed in (\d+) projects", report)
-    tb2 = re.search(r"(\d+) tasks \(\d+%\) accept", readme)
-    tb2_of = re.search(r"Run on (\d+) Terminal-Bench 2\.0 tasks", readme)
-    if not (libs and filed and tb2 and tb2_of):
-        raise ValueError("KernelMind docs no longer match the expected wording")
-    return {"libraries": int(libs[1]), "issues": int(filed[1]), "prs": int(filed[2]), "projects": int(filed[3]),
-            "tb2_found": int(tb2[1]), "tb2_total": int(tb2_of[1])}
+def find(text, **patterns):
+    """One number per pattern; raises if the wording changed."""
+    out = {}
+    for key, pat in patterns.items():
+        m = re.search(pat, text)
+        if not m:
+            raise ValueError(f"{key} not found")
+        out[key] = int(m[1])
+    return out
+
+
+def regrade_numbers(readme):
+    return find(readme, libraries=r"of (\d+) eval and RL libraries, five", graders=r"(\d+) graders from \d+ libraries")
+
+
+def kernelmind_numbers(readme):
+    return find(readme, tb2_found=r"(\d+) tasks \(\d+%\) accept", tb2_total=r"Run on (\d+) Terminal-Bench 2\.0 tasks",
+                labs=r"\| \[envs/\].*\| (\d+) \|", upstream=r"\| \[upstream/\].*\| (\d+) \|")
 
 
 def writing_feed(xml):
@@ -182,20 +191,20 @@ text{{font-family:{SANS};fill:{FG}}} .n{{font-size:34px;font-weight:800;letter-s
 </svg>'''
 
 
-def readme(st, merged):
-    pr_text = f'{st["prs"]} PRs' + (f" ({merged} merged)" if merged else "")
+def readme(st):
     writing = "\n".join(f'- [{w["title"]}]({w["url"]}) <sub>{w["date"]}</sub>' for w in st["writing"][:WRITING_SHOWN])
     with open(os.path.join(ROOT, "README.template.md")) as f:
         t = f.read()
-    return (t.replace("{{LIBRARIES}}", str(st["libraries"]))
-             .replace("{{FILED}}", f'{st["issues"]} issues and {pr_text} in {st["projects"]} projects')
-             .replace("{{WRITING}}", writing))
+    for key in ("libraries", "graders", "tb2_found", "tb2_total", "labs", "upstream"):
+        t = t.replace("{{%s}}" % key.upper(), str(st[key]))
+    return t.replace("{{WRITING}}", writing)
 
 
 def self_check():
-    sample_report = "pointed it at the graders of 21 evaluation and RL libraries.\n- **39 issues and 17 pull requests** filed in 15 projects"
-    sample_readme = "Run on 26 Terminal-Bench 2.0 tasks:\n- **12 tasks (46%) accept a solution"
-    assert audit_numbers(sample_report, sample_readme) == {"libraries": 21, "issues": 39, "prs": 17, "projects": 15, "tb2_found": 12, "tb2_total": 26}
+    rg = "The graders\n  of 21 eval and RL libraries, five recurring\n- 30 graders from 17 libraries, each pinned"
+    assert regrade_numbers(rg) == {"libraries": 21, "graders": 30}
+    km = "| [envs/](envs/README.md) | BGP labs | 6 |\n| [upstream/](upstream/README.md) | Fixes. 22 GoBGP | 60 |\nRun on 26 Terminal-Bench 2.0 tasks:\n- **12 tasks (46%) accept a"
+    assert kernelmind_numbers(km) == {"tb2_found": 12, "tb2_total": 26, "labs": 6, "upstream": 60}
     feed = "<rss><channel><item><title>A post</title><link>https://x/a</link><pubDate>Sat, 05 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"
     assert writing_feed(feed) == [{"title": "A post", "url": "https://x/a", "date": "Dec 2026"}]
 
@@ -204,14 +213,15 @@ if __name__ == "__main__":
     self_check()
     with open(STATS) as f:
         st = json.load(f)
-    try:
-        st.update(audit_numbers(get(KM + "docs/GRADER-AUDIT-REPORT.md"), get(KM + "README.md")))
-    except Exception as e:  # keep last good numbers
-        print("KernelMind numbers unchanged:", e)
+    for name, url, parse in (("Regrade", RG, regrade_numbers), ("KernelMind", KM, kernelmind_numbers)):
+        try:
+            st.update(parse(get(url)))
+        except Exception as e:  # keep last good numbers
+            print(f"::warning::{name} numbers unchanged: {e}")
     try:
         st["writing"] = writing_feed(get(FEED))
     except Exception as e:
-        print("Writing list unchanged:", e)
+        print("::warning::Writing list unchanged:", e)
     today = datetime.now(IST).date()
     start = today - timedelta(days=DAYS - 1)
     byday, rows = activity(start), upstream()
@@ -223,7 +233,7 @@ if __name__ == "__main__":
         with open(os.path.join(OUT, f"impact-{theme}.svg"), "w") as f:
             f.write(impact(rows, merged, st, theme))
     with open(os.path.join(ROOT, "README.md"), "w") as f:
-        f.write(readme(st, merged))
+        f.write(readme(st))
     with open(STATS, "w") as f:
         json.dump(st, f, indent=2)
         f.write("\n")
