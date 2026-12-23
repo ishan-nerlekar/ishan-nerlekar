@@ -6,7 +6,7 @@ README.md    rendered from README.template.md: numbers from the Regrade and Kern
 Every source is optional except GitHub search: if one fails, the last good values in assets/stats.json are kept.
 Standard library only. Set GITHUB_TOKEN for higher rate limits.
 """
-import json, math, os, re, urllib.request, urllib.parse
+import json, math, os, re, time, urllib.error, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from collections import OrderedDict
@@ -30,6 +30,20 @@ MONO = "'JetBrains Mono','SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',mono
 SANS = "'Inter',-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif"
 
 
+def load_json(req, tries=4, sleep=time.sleep):
+    """GitHub answers bursts of searches with 403 or 429; wait and retry those and server errors."""
+    for left in reversed(range(tries)):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if not left or e.code not in (403, 429, 500, 502, 503, 504):
+                raise
+            wait = min(int(e.headers.get("Retry-After") or 60), 120)
+            print(f"GitHub answered {e.code}; retrying in {wait}s")
+            sleep(wait)
+
+
 def search(kind, q):
     items, page = [], 1
     while True:
@@ -37,8 +51,7 @@ def search(kind, q):
         req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": USER})
         if os.environ.get("GITHUB_TOKEN"):
             req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-        with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.load(r)
+        data = load_json(req)
         items += data["items"]
         if len(items) >= data["total_count"] or not data["items"] or page == 10:
             return items
@@ -99,11 +112,12 @@ def activity(start):
 
 
 def upstream():
-    rows = OrderedDict()
+    rows, merged = OrderedDict(), 0
     for t in ("issue", "pr"):
         for i in search("issues", f"author:{USER} is:{t} -user:{USER}"):
             rows.setdefault(i["repository_url"].split("/repos/")[1], []).append(i["state"])
-    return sorted(rows.items(), key=lambda kv: (-len(kv[1]), kv[0].lower()))
+            merged += bool((i.get("pull_request") or {}).get("merged_at"))
+    return sorted(rows.items(), key=lambda kv: (-len(kv[1]), kv[0].lower())), merged
 
 
 def hero(byday, start, theme):
@@ -201,6 +215,19 @@ def readme(st):
 
 
 def self_check():
+    import io
+    real, replies, waits = urllib.request.urlopen, [403, 429, None], []
+
+    def fake(req, timeout):
+        code = replies.pop(0)
+        if code:
+            raise urllib.error.HTTPError("u", code, "", {"Retry-After": "7"}, None)
+        return io.BytesIO(b'{"ok": 1}')
+    urllib.request.urlopen = fake
+    try:
+        assert load_json("r", sleep=waits.append) == {"ok": 1} and waits == [7, 7]
+    finally:
+        urllib.request.urlopen = real
     rg = "The graders\n  of 21 eval and RL libraries, five recurring\n- 30 graders from 17 libraries, each pinned"
     assert regrade_numbers(rg) == {"libraries": 21, "graders": 30}
     km = "| [envs/](envs/README.md) | BGP labs | 6 |\n| [upstream/](upstream/README.md) | Fixes. 22 GoBGP | 60 |\nRun on 26 Terminal-Bench 2.0 tasks:\n- **12 tasks (46%) accept a"
@@ -224,8 +251,7 @@ if __name__ == "__main__":
         print("::warning::Writing list unchanged:", e)
     today = datetime.now(IST).date()
     start = today - timedelta(days=DAYS - 1)
-    byday, rows = activity(start), upstream()
-    merged = len(search("issues", f"author:{USER} is:pr is:merged -user:{USER}"))
+    byday, (rows, merged) = activity(start), upstream()
     assert rows, "no upstream issues or PRs found; refusing to overwrite the images"
     for theme in THEMES:
         with open(os.path.join(OUT, f"hero-{theme}.svg"), "w") as f:
