@@ -22,6 +22,7 @@ KM = "https://raw.githubusercontent.com/ishan-nerlekar/KernelMind/main/README.md
 RG = "https://raw.githubusercontent.com/ishan-nerlekar/Regrade/main/README.md"
 FEED = "https://thegradersaidyes.hashnode.dev/rss.xml"
 WRITING_SHOWN = 4
+EXCLUDE = ["scanvik/RLHF"]  # left out of the impact panel
 THEMES = {  # page background, text, muted, rule: GitHub's own dark and light palettes
     "dark": ("#0d1117", "#e6edf3", "#7d8590", "#30363d"),
     "light": ("#ffffff", "#1f2328", "#59636e", "#d1d9e0"),
@@ -114,7 +115,7 @@ def activity(start):
 def upstream():
     rows, merged = OrderedDict(), 0
     for t in ("issue", "pr"):
-        for i in search("issues", f"author:{USER} is:{t} -user:{USER}"):
+        for i in search("issues", f"author:{USER} is:{t} -user:{USER}" + "".join(f" -repo:{r}" for r in EXCLUDE)):
             rows.setdefault(i["repository_url"].split("/repos/")[1], []).append(i["state"])
             merged += bool((i.get("pull_request") or {}).get("merged_at"))
     return sorted(rows.items(), key=lambda kv: (-len(kv[1]), kv[0].lower())), merged
