@@ -4,6 +4,11 @@
   "tb2_total": 26,
   "writing": [
     {
+      "title": "I rewarded an agent only for results. It stopped checking for damage.",
+      "url": "https://thegradersaidyes.hashnode.dev/i-rewarded-an-agent-only-for-results-it-stopped-checking-for-damage",
+      "date": "Dec 2026"
+    },
+    {
       "title": "The agent caused an outage and reported a clean change",
       "url": "https://thegradersaidyes.hashnode.dev/the-agent-caused-an-outage-and-reported-a-clean-change",
       "date": "Dec 2026"
@@ -49,7 +54,7 @@
       "date": "Nov 2026"
     }
   ],
-  "graders": 40,
+  "graders": 42,
   "labs": 8,
   "upstream": 60
 }

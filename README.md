@@ -18,8 +18,8 @@
 
 | Project | What it does | Highlights |
 | --- | --- | --- |
-| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent tasks whose graders are checked in both directions, and the same check run on other benchmarks | 12 of 26 Terminal-Bench 2.0 tasks accept a wrong solution; 8 BGP labs and 60 tasks from real bug fixes |
-| [Regrade](https://github.com/ishan-nerlekar/Regrade) | Audits the graders behind AI evals and RL rewards, with no per-grader code | 33 libraries audited; 40 graders on a robustness leaderboard |
+| [KernelMind](https://github.com/ishan-nerlekar/KernelMind) | Agent tasks whose graders are checked in both directions, and the same check run on other benchmarks | 12 of 26 Terminal-Bench 2.0 tasks accept a wrong solution; 8 BGP labs and 60 tasks from real bug fixes; [an RL environment](https://github.com/ishan-nerlekar/KernelMind/tree/main/environments/silent_outage), with a model trained on the same simulated system |
+| [Regrade](https://github.com/ishan-nerlekar/Regrade) | Audits the graders behind AI evals and RL rewards, with no per-grader code | 33 libraries audited; 42 graders on a robustness leaderboard |
 | [Cuenote](https://cuenote.vercel.app) | Comments pinned to the second of any Spotify song, shown as it plays | Live; Next.js and Postgres |
 | [ICD-11 Note Coder](https://github.com/ishan-nerlekar/icd11-note-coder) | Turns clinical notes in any language into ICD-11 codes | Fused BM25 retrieval over 18,375 codes, then LLM reranking |
 | [FinStack](https://ishannerlekar.vercel.app/projects/finstack/) | Reads bank statements and picks the card that earns the most rewards | Statement parsing and a reward engine |
@@ -28,11 +28,11 @@
 
 ### Stack
 
-`Go` `Python` `C / C++` `TypeScript` `SQL` `Linux` `Docker` `FastAPI` `PostgreSQL` `Next.js` `LLM APIs` `Inspect` `lm-evaluation-harness` `Harbor`
+`Go` `Python` `C / C++` `TypeScript` `SQL` `Linux` `Docker` `FastAPI` `PostgreSQL` `Next.js` `LLM APIs` `Inspect` `lm-evaluation-harness` `Harbor` `verifiers`
 
 ### Writing
 
+- [I rewarded an agent only for results. It stopped checking for damage.](https://thegradersaidyes.hashnode.dev/i-rewarded-an-agent-only-for-results-it-stopped-checking-for-damage) <sub>Dec 2026</sub>
 - [The agent caused an outage and reported a clean change](https://thegradersaidyes.hashnode.dev/the-agent-caused-an-outage-and-reported-a-clean-change) <sub>Dec 2026</sub>
 - [19 fixes passed the tests. 11 were right.](https://thegradersaidyes.hashnode.dev/19-fixes-passed-the-tests-11-were-right) <sub>Dec 2026</sub>
 - [What happened after I reported 39 grader bugs](https://thegradersaidyes.hashnode.dev/after-reporting-39-ai-grader-bugs) <sub>Dec 2026</sub>
-- [11 of 26 answer graders credit an answer the model withdrew](https://thegradersaidyes.hashnode.dev/grader-benchmark) <sub>Dec 2026</sub>
